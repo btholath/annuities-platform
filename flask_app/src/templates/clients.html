@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Client List</h1>
+    <p class="page-sub">{{ total }} contracts — page {{ page }} of {{ pages }}</p>
+  </div>
+
+  <!-- ── Quick filters ── -->
+  <form class="filter-bar" method="get" action="{{ url_for('clients') }}">
+    <select name="product_type" onchange="this.form.submit()">
+      <option value="">All products</option>
+      {% for pt in opts.product_types %}
+      <option value="{{ pt }}" {% if pt == product_type %}selected{% endif %}>{{ pt }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="risk_profile" onchange="this.form.submit()">
+      <option value="">All risk profiles</option>
+      {% for rp in opts.risk_profiles %}
+      <option value="{{ rp }}" {% if rp == risk_profile %}selected{% endif %}>{{ rp }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="state" onchange="this.form.submit()">
+      <option value="">All states</option>
+      {% for st in opts.states %}
+      <option value="{{ st }}" {% if st == state %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+
+    <input type="hidden" name="sort" value="{{ sort_by }}">
+    <input type="hidden" name="order" value="{{ order }}">
+
+    {% if product_type or risk_profile or state %}
+    <a href="{{ url_for('clients') }}" class="btn-clear">&#x2715; Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- ── Sortable table ── -->
+  <div class="table-wrap">
+  <table class="data-table sortable-table">
+    <thead>
+      <tr>
+        {% macro sort_link(col, label) %}
+        {% set next_order = 'desc' if sort_by == col and order == 'asc' else 'asc' %}
+        <th>
+          <a href="{{ url_for('clients', sort=col, order=next_order, product_type=product_type, risk_profile=risk_profile, state=state) }}"
+             class="sort-link {% if sort_by == col %}active-sort{% endif %}">
+            {{ label }}
+            {% if sort_by == col %}{{ '▲' if order == 'asc' else '▼' }}{% else %}⇅{% endif %}
+          </a>
+        </th>
+        {% endmacro %}
+
+        {{ sort_link('client_id', 'Client ID') }}
+        {{ sort_link('age', 'Age') }}
+        <th>Product</th>
+        {{ sort_link('premium', 'Premium') }}
+        {{ sort_link('rate', 'Rate %') }}
+        {{ sort_link('value', 'Account value') }}
+        <th>Risk</th>
+        <th>State</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in clients %}
+      <tr>
+        <td><code>{{ c.client_id }}</code></td>
+        <td>{{ c.age }}</td>
+        <td><span class="badge badge-product-sm">{{ c.product_type }}</span></td>
+        <td>${{ "{:,.0f}".format(c.premium_amount) }}</td>
+        <td>{{ c.crediting_rate_pct }}%</td>
+        <td>${{ "{:,.0f}".format(c.current_account_value) }}
+          <small class="{% if c.growth_pct >= 0 %}pos{% else %}neg{% endif %}">
+            ({{ "{:+.1f}".format(c.growth_pct) }}%)
+          </small>
+        </td>
+        <td><span class="badge badge-risk-{{ c.risk_profile|lower }}">{{ c.risk_profile }}</span></td>
+        <td>{{ c.state }}</td>
+        <td><a href="{{ url_for('client', client_id=c.client_id) }}" class="btn-sm">View</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" style="text-align:center;padding:28px;color:#888">No contracts match the selected filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ── Pagination ── -->
+  {% if pages > 1 %}
+  <nav class="pagination">
+    {% if page > 1 %}
+    <a href="{{ url_for('clients', page=page-1, sort=sort_by, order=order, product_type=product_type, risk_profile=risk_profile, state=state) }}" class="pg-btn">&laquo; Prev</a>
+    {% endif %}
+
+    {% for p in range([1, page-2]|max, [pages+1, page+3]|min) %}
+    <a href="{{ url_for('clients', page=p, sort=sort_by, order=order, product_type=product_type, risk_profile=risk_profile, state=state) }}"
+       class="pg-btn {% if p == page %}pg-active{% endif %}">{{ p }}</a>
+    {% endfor %}
+
+    {% if page < pages %}
+    <a href="{{ url_for('clients', page=page+1, sort=sort_by, order=order, product_type=product_type, risk_profile=risk_profile, state=state) }}" class="pg-btn">Next &raquo;</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+</div>
+{% endblock %}

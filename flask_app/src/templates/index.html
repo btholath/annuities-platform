@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Portfolio Dashboard</h1>
+    <p class="page-sub">Overview of {{ total_contracts }} annuity contracts</p>
+  </div>
+
+  <!-- ── Summary stat cards ── -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total contracts</div>
+      <div class="stat-value">{{ "{:,}".format(summary.total_contracts) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total premium</div>
+      <div class="stat-value">${{ "{:,.0f}".format(summary.total_premium) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total account value</div>
+      <div class="stat-value">${{ "{:,.0f}".format(summary.total_account_value) }}</div>
+    </div>
+    <div class="stat-card highlight">
+      <div class="stat-label">Portfolio growth</div>
+      <div class="stat-value {% if summary.total_growth_pct >= 0 %}pos{% else %}neg{% endif %}">
+        {{ "{:+.2f}".format(summary.total_growth_pct) }}%
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg premium</div>
+      <div class="stat-value">${{ "{:,.0f}".format(summary.avg_premium) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg crediting rate</div>
+      <div class="stat-value">{{ summary.avg_rate }}%</div>
+    </div>
+  </div>
+
+  <!-- ── Breakdown tables ── -->
+  <div class="breakdown-grid">
+
+    <div class="breakdown-card">
+      <h2>By product type</h2>
+      <table class="data-table">
+        <thead><tr><th>Product</th><th>Contracts</th><th>Total premium</th><th>Share</th></tr></thead>
+        <tbody>
+          {% for name, data in product_chart %}
+          <tr>
+            <td><span class="badge badge-product">{{ name }}</span></td>
+            <td>{{ data.count }}</td>
+            <td>${{ "{:,.0f}".format(data.premium) }}</td>
+            <td>
+              <div class="mini-bar-wrap">
+                <div class="mini-bar" style="width:{{ (data.count / summary.total_contracts * 100)|round|int }}%"></div>
+                <span>{{ (data.count / summary.total_contracts * 100)|round(1) }}%</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="breakdown-card">
+      <h2>By risk profile</h2>
+      <table class="data-table">
+        <thead><tr><th>Risk</th><th>Contracts</th><th>Avg premium</th><th>Share</th></tr></thead>
+        <tbody>
+          {% for name, data in risk_chart %}
+          {% set avg_p = (data.premium / data.count)|round(0)|int if data.count > 0 else 0 %}
+          <tr>
+            <td>
+              <span class="badge badge-risk-{{ name|lower }}">{{ name }}</span>
+            </td>
+            <td>{{ data.count }}</td>
+            <td>${{ "{:,}".format(avg_p) }}</td>
+            <td>
+              <div class="mini-bar-wrap">
+                {% if summary.total_contracts > 0 %}
+              <div class="mini-bar mini-bar-{{ name|lower }}" style="width:{{ (data.count / summary.total_contracts * 100)|round|int }}%"></div>
+              <span>{{ (data.count / summary.total_contracts * 100)|round(1) }}%</span>
+              {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="breakdown-card">
+      <h2>Top states</h2>
+      <table class="data-table">
+        <thead><tr><th>State</th><th>Contracts</th><th>Share</th></tr></thead>
+        <tbody>
+          {% for name, data in state_chart %}
+          <tr>
+            <td><strong>{{ name }}</strong></td>
+            <td>{{ data.count }}</td>
+            <td>
+              <div class="mini-bar-wrap">
+                <div class="mini-bar" style="width:{{ (data.count / summary.total_contracts * 100)|round|int }}%"></div>
+                <span>{{ (data.count / summary.total_contracts * 100)|round(1) }}%</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /breakdown-grid -->
+
+  <div class="action-row">
+    <a href="{{ url_for('clients') }}" class="btn btn-primary">Browse all clients &rarr;</a>
+    <a href="{{ url_for('search') }}" class="btn btn-secondary">Search &amp; filter</a>
+    <a href="{{ url_for('api_portfolio') }}" class="btn btn-api" target="_blank">JSON API ↗</a>
+  </div>
+</div>
+{% endblock %}

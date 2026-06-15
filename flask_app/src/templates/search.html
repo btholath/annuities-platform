@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Search &amp; Filter</h1>
+    <p class="page-sub">Find contracts by any combination of criteria</p>
+  </div>
+
+  <form class="search-form" method="get" action="{{ url_for('search') }}">
+    <div class="search-fields">
+
+      <div class="field-group">
+        <label for="q">Client ID / keyword</label>
+        <input type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. CLIENT_0042 or CA">
+      </div>
+
+      <div class="field-group">
+        <label for="product_type">Product type</label>
+        <select id="product_type" name="product_type">
+          <option value="">Any</option>
+          {% for pt in opts.product_types %}
+          <option value="{{ pt }}" {% if pt == product_type %}selected{% endif %}>{{ pt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="risk_profile">Risk profile</label>
+        <select id="risk_profile" name="risk_profile">
+          <option value="">Any</option>
+          {% for rp in opts.risk_profiles %}
+          <option value="{{ rp }}" {% if rp == risk_profile %}selected{% endif %}>{{ rp }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="state">State</label>
+        <select id="state" name="state">
+          <option value="">Any</option>
+          {% for st in opts.states %}
+          <option value="{{ st }}" {% if st == state %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="rider">Rider</label>
+        <select id="rider" name="rider">
+          <option value="">Any</option>
+          {% for r in opts.riders %}
+          <option value="{{ r }}" {% if r == rider %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="min_premium">Min premium ($)</label>
+        <input type="number" id="min_premium" name="min_premium" value="{{ min_premium }}" placeholder="0" min="0" step="1000">
+      </div>
+
+      <div class="field-group">
+        <label for="max_premium">Max premium ($)</label>
+        <input type="number" id="max_premium" name="max_premium" value="{{ max_premium }}" placeholder="unlimited" min="0" step="1000">
+      </div>
+
+    </div>
+
+    <div class="search-actions">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a href="{{ url_for('search') }}" class="btn btn-secondary">Clear all</a>
+    </div>
+  </form>
+
+  <!-- ── Results ── -->
+  {% if searched %}
+  <div class="results-header">
+    <strong>{{ results|length }}</strong> contract{{ 's' if results|length != 1 }} found
+  </div>
+
+  {% if results %}
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Client ID</th><th>Age</th><th>Product</th><th>Premium</th>
+        <th>Rate</th><th>Account value</th><th>Risk</th><th>State</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in results %}
+      <tr>
+        <td><code>{{ c.client_id }}</code></td>
+        <td>{{ c.age }}</td>
+        <td><span class="badge badge-product-sm">{{ c.product_type }}</span></td>
+        <td>${{ "{:,.0f}".format(c.premium_amount) }}</td>
+        <td>{{ c.crediting_rate_pct }}%</td>
+        <td>${{ "{:,.0f}".format(c.current_account_value) }}
+          <small class="{% if c.growth_pct >= 0 %}pos{% else %}neg{% endif %}">
+            ({{ "{:+.1f}".format(c.growth_pct) }}%)
+          </small>
+        </td>
+        <td><span class="badge badge-risk-{{ c.risk_profile|lower }}">{{ c.risk_profile }}</span></td>
+        <td>{{ c.state }}</td>
+        <td><a href="{{ url_for('client', client_id=c.client_id) }}" class="btn-sm">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty-state">No contracts match those criteria. Try broadening your search.</div>
+  {% endif %}
+
+  {% endif %}
+
+</div>
+{% endblock %}

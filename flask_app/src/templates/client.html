@@ -1,0 +1,114 @@
+{% extends "layout.html" %}
+{% block title %}{{ contract.client_id }} — Contract Detail{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="breadcrumb">
+    <a href="{{ url_for('clients') }}">&larr; All clients</a>
+  </div>
+
+  <div class="page-header">
+    <h1>{{ contract.client_id }}</h1>
+    <p class="page-sub">
+      <span class="badge badge-product">{{ contract.product_type }}</span>
+      <span class="badge badge-risk-{{ contract.risk_profile|lower }}">{{ contract.risk_profile }}</span>
+    </p>
+  </div>
+
+  <div class="detail-grid">
+
+    <!-- ── Contract facts ── -->
+    <div class="detail-card">
+      <h2>Contract details</h2>
+      <table class="detail-table">
+        <tr><th>Client ID</th><td><code>{{ contract.client_id }}</code></td></tr>
+        <tr><th>Date of birth</th><td>{{ contract.date_of_birth }}</td></tr>
+        <tr><th>Age</th><td>{{ contract.age }} years</td></tr>
+        <tr><th>Contract start</th><td>{{ contract.contract_start_date }}</td></tr>
+        <tr><th>Product type</th><td>{{ contract.product_type }}</td></tr>
+        <tr><th>Term</th><td>{{ contract.term_years }} years</td></tr>
+        <tr><th>Payment frequency</th><td>{{ contract.payment_frequency }}</td></tr>
+        <tr><th>Rider</th><td>{{ contract.rider }}</td></tr>
+        <tr><th>State</th><td>{{ contract.state }}</td></tr>
+      </table>
+    </div>
+
+    <!-- ── Financial summary ── -->
+    <div class="detail-card">
+      <h2>Financial summary</h2>
+      <div class="fin-stat-grid">
+        <div class="fin-stat">
+          <div class="fin-label">Premium paid</div>
+          <div class="fin-value">${{ "{:,.2f}".format(contract.premium_amount) }}</div>
+        </div>
+        <div class="fin-stat">
+          <div class="fin-label">Current account value</div>
+          <div class="fin-value">${{ "{:,.2f}".format(contract.current_account_value) }}</div>
+        </div>
+        <div class="fin-stat">
+          <div class="fin-label">Growth</div>
+          <div class="fin-value {% if contract.growth_pct >= 0 %}pos{% else %}neg{% endif %}">
+            {{ "{:+.2f}".format(contract.growth_pct) }}%
+          </div>
+        </div>
+        <div class="fin-stat">
+          <div class="fin-label">Crediting rate</div>
+          <div class="fin-value">{{ contract.crediting_rate_pct }}%</div>
+        </div>
+        <div class="fin-stat">
+          <div class="fin-label">Monthly payment</div>
+          <div class="fin-value">${{ "{:,.2f}".format(contract.monthly_payment) }}</div>
+        </div>
+        <div class="fin-stat {% if contract.surrender_risk_level == 'High' %}fin-warn{% elif contract.surrender_risk_level == 'Medium' %}fin-caution{% endif %}">
+          <div class="fin-label">Surrender charge</div>
+          <div class="fin-value">{{ contract.surrender_charge_pct }}%
+            <small>({{ contract.surrender_risk_level }} risk)</small>
+          </div>
+        </div>
+      </div>
+
+      {% if projected_payout %}
+      <div class="projection-box">
+        <div class="proj-label">&#128200; Projected monthly payout at age 65</div>
+        <div class="proj-value">${{ "{:,.2f}".format(projected_payout) }}/mo</div>
+        <div class="proj-note">Based on current account value, {{ contract.crediting_rate_pct }}% rate, {{ contract.term_years }}-year term</div>
+      </div>
+      {% endif %}
+    </div>
+
+  </div><!-- /detail-grid -->
+
+  <!-- ── Risk profile section ── -->
+  <div class="detail-card full-width">
+    <h2>Suitability assessment</h2>
+    <div class="suitability-row">
+      <div class="suit-item">
+        <div class="suit-label">Risk profile</div>
+        <span class="badge badge-risk-{{ contract.risk_profile|lower }} badge-lg">{{ contract.risk_profile }}</span>
+      </div>
+      <div class="suit-item">
+        <div class="suit-label">Surrender risk</div>
+        <span class="badge {% if contract.surrender_risk_level == 'High' %}badge-danger{% elif contract.surrender_risk_level == 'Medium' %}badge-warning{% else %}badge-ok{% endif %} badge-lg">
+          {{ contract.surrender_risk_level }}
+        </span>
+      </div>
+      <div class="suit-item">
+        <div class="suit-label">Age at contract start</div>
+        <span class="badge badge-neutral badge-lg">{{ contract.age }} yrs</span>
+      </div>
+      <div class="suit-item">
+        <div class="suit-label">Portfolio fit</div>
+        <span class="badge {% if contract.crediting_rate_pct >= 4.5 %}badge-ok{% else %}badge-warning{% endif %} badge-lg">
+          {{ 'Above market avg' if contract.crediting_rate_pct >= 4.5 else 'Below market avg' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <a href="{{ url_for('api_client', client_id=contract.client_id) }}" class="btn btn-api" target="_blank">View JSON ↗</a>
+    <a href="{{ url_for('clients') }}" class="btn btn-secondary">&larr; Back to clients</a>
+  </div>
+
+</div>
+{% endblock %}

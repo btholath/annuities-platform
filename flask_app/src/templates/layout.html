@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Annuities Portfolio{% endblock %} | RetireWise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo-block">
+      <span class="logo-icon">&#9670;</span>
+      <span class="site-title">RetireWise</span>
+      <span class="site-sub">Annuities Portfolio Manager</span>
+    </div>
+    <nav>
+      <ul class="main-nav">
+        <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Dashboard</a></li>
+        <li><a href="{{ url_for('clients') }}" {% if request.endpoint == 'clients' %}class="active"{% endif %}>Clients</a></li>
+        <li><a href="{{ url_for('search') }}" {% if request.endpoint == 'search' %}class="active"{% endif %}>Search</a></li>
+        <li class="api-link"><a href="{{ url_for('api_portfolio') }}" target="_blank">API ↗</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="page-wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>RetireWise Annuities Portfolio &copy; 2026</span>
+    <span class="footer-links">
+      <a href="{{ url_for('api_portfolio') }}" target="_blank">Portfolio API</a> &middot;
+      <a href="{{ url_for('api_clients') }}" target="_blank">Clients API</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
