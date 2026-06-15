@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flask — RetireWise Web App",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/flask_app/src/app.py",
+      "args": [],
+      "env": {
+        "FLASK_DEBUG": "1",
+        "FLASK_ENV": "development",
+        "DATA_FILE": "${workspaceFolder}/data/annuities.csv"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "MCP Server — standalone test",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/mcp_server/test_client.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Pytest — Flask tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["flask_app/tests/", "-v"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "Generate dataset",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/data/generate_data.py",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack (Flask + MCP test)",
+      "configurations": ["Flask — RetireWise Web App", "MCP Server — standalone test"]
+    }
+  ]
+}

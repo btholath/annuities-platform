@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "annuities-server": {
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["mcp_server/server.py"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
